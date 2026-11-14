@@ -1,0 +1,17 @@
+# Base de datos de DESARROLLO. Spring Boot la arranca automáticamente al ejecutar la app
+# (spring-boot-docker-compose). Credenciales solo para uso local.
+# Puerto 5433 en el host porque el PostgreSQL 18 instalado en Windows ya usa el 5432.
+services:
+  postgres:
+    image: 'postgres:18-alpine'
+    environment:
+      - 'POSTGRES_DB=tasknexus'
+      - 'POSTGRES_USER=tasknexus'
+      - 'POSTGRES_PASSWORD=tasknexus_dev'
+    ports:
+      - '5433:5432'
+    volumes:
+      - 'tasknexus-pgdata:/var/lib/postgresql'
+
+volumes:
+  tasknexus-pgdata:

@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: tasknexus
+  # En desarrollo la conexión a PostgreSQL la aporta compose.yaml (spring-boot-docker-compose).
+  # En producción se define en application-prod.yml mediante variables de entorno.
+  docker:
+    compose:
+      lifecycle-management: start-only   # el contenedor sigue vivo entre reinicios de la app
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate                  # el esquema lo gestiona Flyway, nunca Hibernate
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true                       # errores en formato RFC 9457
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
