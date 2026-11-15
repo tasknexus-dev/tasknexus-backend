@@ -30,4 +30,8 @@ build/
 !**/src/test/**/build/
 
 ### VS Code ###
-.vscode/
+
+# Secretos y entorno local
+!.env.example
+config.bat
+node_modules
