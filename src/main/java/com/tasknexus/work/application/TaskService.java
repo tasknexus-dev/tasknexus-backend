@@ -113,7 +113,9 @@ public class TaskService {
 		if (!canDelete(access, task)) {
 			throw forbidden();
 		}
+		task.markDeleted(actor, clock.instant());
 		tasks.delete(task);
+		events.publishFrom(task);
 	}
 
 	static boolean canDelete(ProjectAccess access, Task task) {
@@ -203,7 +205,7 @@ public class TaskService {
 				"El tablero ha cambiado mientras movías la tarjeta. Recarga e inténtalo de nuevo.");
 	}
 
-	private static ForbiddenException forbidden() {
+	static ForbiddenException forbidden() {
 		return new ForbiddenException("project.forbidden", "Tu rol en el proyecto no permite esta acción");
 	}
 

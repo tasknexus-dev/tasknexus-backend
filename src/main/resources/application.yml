@@ -15,6 +15,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true                       # errores en formato RFC 9457
+  modulith:
+    events:
+      completion-mode: delete             # una publicación procesada se borra de event_publication
+      republish-outstanding-events-on-restart: true   # al arrancar se reenvían las que quedaron pendientes
 
 management:
   endpoints:

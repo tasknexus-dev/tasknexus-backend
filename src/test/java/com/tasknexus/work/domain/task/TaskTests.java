@@ -18,6 +18,7 @@ import com.tasknexus.work.TaskStatus;
 import com.tasknexus.work.events.TaskAssigned;
 import com.tasknexus.work.events.TaskCompleted;
 import com.tasknexus.work.events.TaskCreated;
+import com.tasknexus.work.events.TaskDeleted;
 import com.tasknexus.work.events.TaskMoved;
 import com.tasknexus.work.events.TaskReopened;
 
@@ -115,6 +116,16 @@ class TaskTests {
 		assertThat(task.peekDomainEvents()).containsExactly(
 				new TaskAssigned(task.id(), projectId, null, ana, reporter, LATER),
 				new TaskAssigned(task.id(), projectId, ana, null, reporter, LATER));
+	}
+
+	@Test
+	void markDeletedRecordsWhoDeletedIt() {
+		task.pullDomainEvents();
+
+		task.markDeleted(ana, LATER);
+
+		assertThat(task.peekDomainEvents()).singleElement()
+			.isEqualTo(new TaskDeleted(task.id(), projectId, 42, "Diseñar login", ana, LATER));
 	}
 
 	@Test

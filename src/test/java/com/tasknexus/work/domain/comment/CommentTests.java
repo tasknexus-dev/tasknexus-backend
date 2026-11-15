@@ -42,6 +42,14 @@ class CommentTests {
 	}
 
 	@Test
+	void ensureVersionRejectsStaleCopies() {
+		Comment comment = Comment.post(taskId, author, "Hola", NOW);
+
+		comment.ensureVersion(0);
+		assertThatThrownBy(() -> comment.ensureVersion(3)).extracting("code").isEqualTo("concurrency.conflict");
+	}
+
+	@Test
 	void contentIsRequired() {
 		assertThatThrownBy(() -> Comment.post(taskId, author, "   ", NOW)).extracting("code")
 			.isEqualTo("comment.content.invalid");

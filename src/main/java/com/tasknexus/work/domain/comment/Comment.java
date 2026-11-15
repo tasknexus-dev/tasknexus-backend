@@ -12,6 +12,7 @@ import jakarta.persistence.Version;
 
 import com.tasknexus.identity.UserId;
 import com.tasknexus.shared.domain.AggregateRoot;
+import com.tasknexus.shared.domain.ConcurrencyConflictException;
 import com.tasknexus.shared.domain.DomainException;
 import com.tasknexus.shared.domain.Validations;
 import com.tasknexus.work.CommentId;
@@ -76,6 +77,13 @@ public class Comment extends AggregateRoot {
 		}
 		this.content = validContent(newContent);
 		this.updatedAt = now;
+	}
+
+	/** Comprueba que el cliente trabaja sobre la versión actual (bloqueo optimista explícito). */
+	public void ensureVersion(long expectedVersion) {
+		if (expectedVersion != version()) {
+			throw new ConcurrencyConflictException("El comentario", expectedVersion, version());
+		}
 	}
 
 	public boolean isAuthoredBy(UserId user) {

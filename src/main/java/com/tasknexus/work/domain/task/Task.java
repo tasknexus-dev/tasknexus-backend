@@ -27,6 +27,7 @@ import com.tasknexus.work.TaskStatus;
 import com.tasknexus.work.events.TaskAssigned;
 import com.tasknexus.work.events.TaskCompleted;
 import com.tasknexus.work.events.TaskCreated;
+import com.tasknexus.work.events.TaskDeleted;
 import com.tasknexus.work.events.TaskMoved;
 import com.tasknexus.work.events.TaskReopened;
 
@@ -187,6 +188,14 @@ public class Task extends AggregateRoot {
 			completedAt = null;
 			registerEvent(new TaskReopened(id(), projectId(), actor, now));
 		}
+	}
+
+	/**
+	 * Registra el evento de borrado. El borrado lo hace el repositorio; este método solo deja
+	 * constancia de quién lo hizo, con el número y el título que tenía la tarea.
+	 */
+	public void markDeleted(UserId actor, Instant now) {
+		registerEvent(new TaskDeleted(id(), projectId(), number, title, Objects.requireNonNull(actor, "actor"), now));
 	}
 
 	/** Comprueba que el cliente trabaja sobre la versión actual (bloqueo optimista explícito). */
