@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import com.tasknexus.identity.UserSummary;
 import com.tasknexus.identity.application.AccessTokenIssuer.AccessToken;
 import com.tasknexus.identity.application.AuthResult;
 import com.tasknexus.identity.application.UserView;
@@ -71,6 +72,13 @@ final class IdentityDtos {
 			AccessToken token = result.tokens().accessToken();
 			long expiresIn = Duration.between(token.issuedAt(), token.expiresAt()).toSeconds();
 			return new AuthResponse(token.value(), "Bearer", expiresIn, UserResponse.from(result.user()));
+		}
+	}
+
+	record UserSummaryResponse(UUID id, String name, String email, String avatarUrl) {
+
+		static UserSummaryResponse from(UserSummary user) {
+			return new UserSummaryResponse(user.id().value(), user.name(), user.email(), user.avatarUrl());
 		}
 	}
 

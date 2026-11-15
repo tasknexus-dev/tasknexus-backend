@@ -24,4 +24,17 @@ public enum ProjectRole {
 		return this == OWNER;
 	}
 
+	/**
+	 * Si este rol puede dar, quitar o cambiar el rol {@code target} a otro miembro. El propietario
+	 * gestiona a todos (salvo el rol OWNER, que solo cambia transfiriendo la propiedad); un ADMIN solo
+	 * gestiona a MEMBER y VIEWER, así no puede crear otros ADMIN ni expulsarlos.
+	 */
+	public boolean canAssign(ProjectRole target) {
+		return switch (this) {
+			case OWNER -> target != OWNER;
+			case ADMIN -> target == MEMBER || target == VIEWER;
+			case MEMBER, VIEWER -> false;
+		};
+	}
+
 }

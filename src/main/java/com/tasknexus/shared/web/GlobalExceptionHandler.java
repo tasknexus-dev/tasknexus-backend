@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.tasknexus.shared.domain.ConflictException;
 import com.tasknexus.shared.domain.DomainException;
+import com.tasknexus.shared.domain.ForbiddenException;
 import com.tasknexus.shared.domain.NotFoundException;
 import com.tasknexus.shared.security.AuthenticationFailedException;
 
@@ -31,6 +32,7 @@ import com.tasknexus.shared.security.AuthenticationFailedException;
  *
  * <table>
  * <tr><td>{@link NotFoundException}</td><td>404</td></tr>
+ * <tr><td>{@link ForbiddenException}</td><td>403</td></tr>
  * <tr><td>{@link ConflictException}, bloqueo optimista, dato único duplicado</td><td>409</td></tr>
  * <tr><td>otra {@link DomainException} (regla de negocio)</td><td>422</td></tr>
  * <tr><td>{@link AuthenticationFailedException}</td><td>401</td></tr>
@@ -45,6 +47,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(NotFoundException.class)
 	ProblemDetail notFound(NotFoundException ex) {
 		return problem(HttpStatus.NOT_FOUND, ex.code(), ex.getMessage());
+	}
+
+	@ExceptionHandler(ForbiddenException.class)
+	ProblemDetail forbidden(ForbiddenException ex) {
+		return problem(HttpStatus.FORBIDDEN, ex.code(), ex.getMessage());
 	}
 
 	@ExceptionHandler(ConflictException.class)
@@ -86,6 +93,24 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			.toList();
 		body.setProperty("errors", errors);
 		return handleExceptionInternal(ex, body, headers, HttpStatus.BAD_REQUEST, request);
+	}
+
+	/** Errores que genera Spring MVC (JSON mal formado, parámetro de tipo incorrecto…): también llevan {@code code}. */
+	@Override
+	protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+			HttpStatusCode statusCode, WebRequest request) {
+		if (body instanceof ProblemDetail problem
+				&& (problem.getProperties() == null || !problem.getProperties().containsKey("code"))) {
+			problem.setProperty("code", defaultCode(statusCode));
+		}
+		return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+	}
+
+	private static String defaultCode(HttpStatusCode status) {
+		if (status.value() == HttpStatus.NOT_FOUND.value()) {
+			return "resource.not-found";
+		}
+		return status.is4xxClientError() ? "request.invalid" : "server.error";
 	}
 
 	private static Map<String, String> fieldError(FieldError error) {

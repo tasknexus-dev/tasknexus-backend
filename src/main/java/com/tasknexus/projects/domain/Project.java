@@ -28,7 +28,9 @@ import com.tasknexus.projects.events.ProjectArchived;
 import com.tasknexus.projects.events.ProjectCreated;
 import com.tasknexus.projects.events.ProjectRestored;
 import com.tasknexus.shared.domain.AggregateRoot;
+import com.tasknexus.shared.domain.ConflictException;
 import com.tasknexus.shared.domain.DomainException;
+import com.tasknexus.shared.domain.NotFoundException;
 import com.tasknexus.shared.domain.Validations;
 
 /**
@@ -118,7 +120,7 @@ public class Project extends AggregateRoot {
 			throw ownerRoleReserved();
 		}
 		if (isMember(user)) {
-			throw new DomainException("project.member.duplicate", "El usuario ya es miembro del proyecto");
+			throw new ConflictException("project.member.duplicate", "El usuario ya es miembro del proyecto");
 		}
 		memberships.add(new Membership(this, user, role, now));
 		updatedAt = now;
@@ -206,7 +208,7 @@ public class Project extends AggregateRoot {
 
 	private Membership requireMembership(UserId user) {
 		return membershipOf(user).orElseThrow(
-				() -> new DomainException("project.member.not-found", "El usuario no es miembro del proyecto"));
+				() -> new NotFoundException("project.member.not-found", "El usuario no es miembro del proyecto"));
 	}
 
 	private void ensureActive() {
