@@ -142,4 +142,23 @@ class WorkRepositoryTests {
 		assertThat(comments.findById(comment.id())).isEmpty();
 	}
 
+	/**
+	 * Un agregado nuevo se inserta con {@code persist} y {@code save} devuelve la misma instancia.
+	 * Con {@code merge} devolvería una copia sin los eventos de dominio pendientes.
+	 */
+	@Test
+	void newAggregatesArePersistedNotMerged() {
+		User user = User.register("Luis", new Email("luis@example.com"), "hash", NOW);
+		Project project = Project.create(new ProjectKey("NEW"), "Nuevo", null, reporter, NOW);
+		Task task = newTask("Nueva", Position.first());
+		Comment comment = Comment.post(task.id(), reporter, "Hola", NOW);
+
+		assertThat(users.save(user)).isSameAs(user);
+		assertThat(projects.save(project)).isSameAs(project);
+		assertThat(tasks.save(task)).isSameAs(task);
+		assertThat(comments.save(comment)).isSameAs(comment);
+		assertThat(user.peekDomainEvents()).hasSize(1);
+		assertThat(project.peekDomainEvents()).hasSize(1);
+	}
+
 }

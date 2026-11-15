@@ -21,3 +21,14 @@ management:
     web:
       exposure:
         include: health,info
+
+tasknexus:
+  security:
+    jwt:
+      # Vacío en desarrollo: se genera una clave aleatoria en cada arranque. En producción es obligatorio.
+      secret: ${JWT_SECRET:}
+      issuer: tasknexus
+      access-token-ttl: 15m
+    refresh-token:
+      ttl: 14d
+      cookie-secure: true

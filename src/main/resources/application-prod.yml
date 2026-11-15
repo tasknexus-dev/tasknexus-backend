@@ -6,3 +6,8 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+tasknexus:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}   # sin valor por defecto: la aplicación no arranca si falta

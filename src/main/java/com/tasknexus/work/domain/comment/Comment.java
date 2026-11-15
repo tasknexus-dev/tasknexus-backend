@@ -46,8 +46,11 @@ public class Comment extends AggregateRoot {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	// No se llama "version": Spring Data leería el método version() (0 si es nulo) y trataría
+	// la entidad nueva como existente, haciendo merge en lugar de persist.
 	@Version
-	private Long version;
+	@Column(name = "version")
+	private Long lockVersion;
 
 	protected Comment() {
 		// requerido por JPA
@@ -113,7 +116,7 @@ public class Comment extends AggregateRoot {
 	}
 
 	public long version() {
-		return version == null ? 0 : version;
+		return lockVersion == null ? 0 : lockVersion;
 	}
 
 	@Override
